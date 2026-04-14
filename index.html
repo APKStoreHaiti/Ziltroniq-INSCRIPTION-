@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ziltroniq Inc. | Portail d'Adhésion Élite</title>
+    <style>
+        :root {
+            --primary: #00ff00;
+            --bg: #0a0a0a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Effects */
+        .circle {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            color: white;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+
+        #exam-box {
+            background: rgba(0, 255, 0, 0.03);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        #exam-question {
+            font-style: italic;
+            font-size: 0.9em;
+            color: #eee;
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .success-msg {
+            display: none;
+            text-align: center;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="circle" style="top: -100px; left: -100px;"></div>
+    <div class="circle" style="bottom: -100px; right: -100px;"></div>
+
+    <div class="container" id="main-container">
+        <h1>ZILTRONIQ INC.</h1>
+        <p class="subtitle">Recrutement de l'Élite Technologique</p>
+
+        <form id="registrationForm">
+            <div class="form-group">
+                <label>Nom Complet</label>
+                <input type="text" id="name" required placeholder="Ex: Jean Dupont">
+            </div>
+
+            <div class="form-group">
+                <label>Email Professionnel</label>
+                <input type="email" id="email" required placeholder="votre@email.com">
+            </div>
+
+            <div class="form-group">
+                <label>Département de Spécialité</label>
+                <select id="department" required onchange="updateExam()">
+                    <option value="" disabled selected>Choisir un pôle...</option>
+                    <option value="AI">Ziltroniq AI</option>
+                    <option value="Webs">Ziltroniq Webs</option>
+                    <option value="Apps">Ziltroniq Apps</option>
+                    <option value="Games">Ziltroniq Games</option>
+                    <option value="Pay">Ziltroniq Pay</option>
+                    <option value="Design">Ziltroniq Design</option>
+                </select>
+            </div>
+
+            <div id="exam-box">
+                <label>Question d'Examen</label>
+                <p id="exam-question"></p>
+                <textarea id="exam-answer" rows="4" required placeholder="Votre analyse technique..."></textarea>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Lien Portfolio / GitHub / LinkedIn</label>
+                <input type="url" id="portfolio" required placeholder="https://github.com/votre-profil">
+            </div>
+
+            <button type="submit" id="submitBtn">SOUMETTRE LA CANDIDATURE</button>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+            <h2>CANDIDATURE ENVOYÉE ✅</h2>
+            <p>Le Board de Ziltroniq analysera votre dossier sous 72h. Restez attentif à vos emails.</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = {
+            'AI': "Comment géreriez-vous la latence d'une réponse API LLM dans une interface de chat en temps réel ?",
+            'Webs': "Quelle stratégie de mise en cache mettriez-vous en place pour une app avec connexion instable ?",
+            'Apps': "Comment optimiser le rendu d'une liste de 10 000 éléments sous Flutter sans impacter le FPS ?",
+            'Games': "Comment minimiser la consommation de batterie pour des calculs physiques complexes sur mobile ?",
+            'Pay': "Comment garantiriez-vous l'intégrité des transactions contre les attaques Man-in-the-middle (MITM) ?",
+            'Design': "Comment assureriez-vous une cohérence UI/UX 'Fine-line' sur des résolutions d'écran radicalement différentes ?"
+        };
+
+        function updateExam() {
+            const dept = document.getElementById('department').value;
+            const examBox = document.getElementById('exam-box');
+            const questionP = document.getElementById('exam-question');
+            
+            if (dept) {
+                questionP.innerText = questions[dept];
+                examBox.style.display = 'block';
+            }
+        }
+
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "TRANSFERT EN COURS...";
+            btn.disabled = true;
+
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                department: document.getElementById('department').value,
+                exam: document.getElementById('exam-answer').value,
+                portfolio: document.getElementById('portfolio').value
+            };
+
+            // REMPLACER L'URL CI-DESSOUS PAR VOTRE URL GOOGLE APPS SCRIPT
+            const SCRIPT_URL = "URL_DE_VOTRE_SCRIPT_ICI";
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Important pour Google Apps Script
+                    body: JSON.stringify(data)
+                });
+
+                document.getElementById('registrationForm').style.display = 'none';
+                document.getElementById('successMsg').style.display = 'block';
+            } catch (error) {
+                alert("Erreur lors de l'envoi. Vérifiez votre connexion.");
+                btn.innerText = "RÉESSAYER";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+  </html>
+
